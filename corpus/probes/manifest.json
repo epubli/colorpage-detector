@@ -1,0 +1,419 @@
+{
+ "sha256": "0b6ed2679fe684a12477b479c3fb9b87c36c0da8cb37015012b1de06a92b4369",
+ "pages": [
+  {
+   "page": 1,
+   "id": "ctl-label-only",
+   "description": "Control. Nothing on the page but this DeviceGray label.",
+   "expected": "gray"
+  },
+  {
+   "page": 2,
+   "id": "ctl-k-text",
+   "description": "Text in CMYK 0/0/0/1 (K only).",
+   "expected": "gray"
+  },
+  {
+   "page": 3,
+   "id": "ctl-gray-text",
+   "description": "Control. Text in DeviceGray 0.",
+   "expected": "gray"
+  },
+  {
+   "page": 4,
+   "id": "ctl-rgb-red-fill",
+   "description": "Control. 40 mm square in DeviceRGB 1/0/0.",
+   "expected": "color"
+  },
+  {
+   "page": 5,
+   "id": "rgb-fill-spread-0",
+   "description": "40 mm square in DeviceRGB 0.25/0.25/0.25 (blue minus red = 0).",
+   "expected": "gray"
+  },
+  {
+   "page": 6,
+   "id": "rgb-fill-spread-0.001",
+   "description": "40 mm square in DeviceRGB 0.25/0.25/0.251 (blue minus red = 0.001).",
+   "expected": "color"
+  },
+  {
+   "page": 7,
+   "id": "rgb-fill-spread-0.004",
+   "description": "40 mm square in DeviceRGB 0.25/0.25/0.254 (blue minus red = 0.004).",
+   "expected": "color"
+  },
+  {
+   "page": 8,
+   "id": "rgb-fill-spread-0.01",
+   "description": "40 mm square in DeviceRGB 0.25/0.25/0.26 (blue minus red = 0.01).",
+   "expected": "color"
+  },
+  {
+   "page": 9,
+   "id": "rgb-fill-spread-0.02",
+   "description": "40 mm square in DeviceRGB 0.25/0.25/0.27 (blue minus red = 0.02).",
+   "expected": "color"
+  },
+  {
+   "page": 10,
+   "id": "rgb-fill-spread-0.03",
+   "description": "40 mm square in DeviceRGB 0.25/0.25/0.28 (blue minus red = 0.03).",
+   "expected": "color"
+  },
+  {
+   "page": 11,
+   "id": "rgb-fill-spread-0.05",
+   "description": "40 mm square in DeviceRGB 0.25/0.25/0.3 (blue minus red = 0.05).",
+   "expected": "color"
+  },
+  {
+   "page": 12,
+   "id": "rgb-text-spread-0",
+   "description": "24 pt text in DeviceRGB 0.25/0.25/0.25 (blue minus red = 0).",
+   "expected": "gray"
+  },
+  {
+   "page": 13,
+   "id": "rgb-text-spread-0.001",
+   "description": "24 pt text in DeviceRGB 0.25/0.25/0.251 (blue minus red = 0.001).",
+   "expected": "color"
+  },
+  {
+   "page": 14,
+   "id": "rgb-text-spread-0.004",
+   "description": "24 pt text in DeviceRGB 0.25/0.25/0.254 (blue minus red = 0.004).",
+   "expected": "color"
+  },
+  {
+   "page": 15,
+   "id": "rgb-text-spread-0.01",
+   "description": "24 pt text in DeviceRGB 0.25/0.25/0.26 (blue minus red = 0.01).",
+   "expected": "color"
+  },
+  {
+   "page": 16,
+   "id": "rgb-text-spread-0.02",
+   "description": "24 pt text in DeviceRGB 0.25/0.25/0.27 (blue minus red = 0.02).",
+   "expected": "color"
+  },
+  {
+   "page": 17,
+   "id": "rgb-text-spread-0.03",
+   "description": "24 pt text in DeviceRGB 0.25/0.25/0.28 (blue minus red = 0.03).",
+   "expected": "color"
+  },
+  {
+   "page": 18,
+   "id": "rgb-text-spread-0.05",
+   "description": "24 pt text in DeviceRGB 0.25/0.25/0.3 (blue minus red = 0.05).",
+   "expected": "color"
+  },
+  {
+   "page": 19,
+   "id": "cmyk-fill-richblack",
+   "description": "40 mm square in DeviceCMYK 0.3/0.3/0.3/1 (rich black, C=M=Y).",
+   "expected": "color"
+  },
+  {
+   "page": 20,
+   "id": "cmyk-text-richblack",
+   "description": "24 pt text in DeviceCMYK 0.3/0.3/0.3/1 (rich black, C=M=Y).",
+   "expected": "color"
+  },
+  {
+   "page": 21,
+   "id": "cmyk-fill-cmy-equal",
+   "description": "40 mm square in DeviceCMYK 0.3/0.3/0.3/0.8 (C=M=Y nonzero).",
+   "expected": "color"
+  },
+  {
+   "page": 22,
+   "id": "cmyk-text-cmy-equal",
+   "description": "24 pt text in DeviceCMYK 0.3/0.3/0.3/0.8 (C=M=Y nonzero).",
+   "expected": "color"
+  },
+  {
+   "page": 23,
+   "id": "cmyk-fill-c-0.01",
+   "description": "40 mm square in DeviceCMYK 0.01/0/0/0 (1% cyan only).",
+   "expected": "color"
+  },
+  {
+   "page": 24,
+   "id": "cmyk-text-c-0.01",
+   "description": "24 pt text in DeviceCMYK 0.01/0/0/0 (1% cyan only).",
+   "expected": "color"
+  },
+  {
+   "page": 25,
+   "id": "devgray-fill",
+   "description": "40 mm square in DeviceGray 0.5.",
+   "expected": "gray"
+  },
+  {
+   "page": 26,
+   "id": "iccgray-fill",
+   "description": "40 mm square in ICCBased gray (N=1), value 0.5.",
+   "expected": "gray"
+  },
+  {
+   "page": 27,
+   "id": "iccrgb-gray-fill",
+   "description": "40 mm square in ICCBased RGB (N=3), 0.5/0.5/0.5.",
+   "expected": "gray"
+  },
+  {
+   "page": 28,
+   "id": "lab-neutral-fill",
+   "description": "40 mm square in Lab 50/0/0 (a=b=0).",
+   "expected": "color"
+  },
+  {
+   "page": 29,
+   "id": "lab-color-fill",
+   "description": "40 mm square in Lab 50/60/40.",
+   "expected": "color"
+  },
+  {
+   "page": 30,
+   "id": "calrgb-neutral-fill",
+   "description": "40 mm square in CalRGB 0.5/0.5/0.5.",
+   "expected": "gray"
+  },
+  {
+   "page": 31,
+   "id": "sep-black-fill",
+   "description": "40 mm square in Separation /Black (alternate CMYK 0/0/0/1), tint 1.",
+   "expected": "gray"
+  },
+  {
+   "page": 32,
+   "id": "sep-all-fill",
+   "description": "40 mm square in Separation /All (alternate CMYK 1/1/1/1), tint 1.",
+   "expected": "color"
+  },
+  {
+   "page": 33,
+   "id": "sep-pantone-185c-fill",
+   "description": "40 mm square in Separation /PANTONE 185 C (alternate CMYK 0/0.93/0.79/0), tint 1.",
+   "expected": "color"
+  },
+  {
+   "page": 34,
+   "id": "devn-cyan-magenta-zero-fill",
+   "description": "40 mm square in DeviceN [/Cyan /Magenta], values 0/0 (no ink).",
+   "expected": "color"
+  },
+  {
+   "page": 35,
+   "id": "devn-black-fill",
+   "description": "40 mm square in DeviceN [/Black], value 1.",
+   "expected": "gray"
+  },
+  {
+   "page": 36,
+   "id": "img-rgb-gray",
+   "description": "16x16 DeviceRGB image, 40 mm square, every pixel R=G=B (40..190).",
+   "expected": "color"
+  },
+  {
+   "page": 37,
+   "id": "img-rgb-chroma-3",
+   "description": "16x16 DeviceRGB image, 40 mm square, every pixel R=G, B=R+3 (chroma 3/255).",
+   "expected": "color"
+  },
+  {
+   "page": 38,
+   "id": "img-cmyk-k-only",
+   "description": "16x16 DeviceCMYK image, 40 mm square, every pixel C=M=Y=0.",
+   "expected": "color"
+  },
+  {
+   "page": 39,
+   "id": "img-gray",
+   "description": "16x16 DeviceGray image, 40 mm square.",
+   "expected": "gray"
+  },
+  {
+   "page": 40,
+   "id": "img-indexed-rgb-gray-palette",
+   "description": "16x16 Indexed DeviceRGB image, 40 mm square, palette 000000/555555/AAAAAA/FFFFFF only.",
+   "expected": "color"
+  },
+  {
+   "page": 41,
+   "id": "img-rgb-red-1mm2",
+   "description": "1x1 DeviceRGB image, pixel 255/0/0, drawn 1x1 mm (area 1 mm2).",
+   "expected": "color"
+  },
+  {
+   "page": 42,
+   "id": "img-gray-smask",
+   "description": "16x16 DeviceGray image with a DeviceGray gradient SMask (partly transparent).",
+   "expected": "gray"
+  },
+  {
+   "page": 43,
+   "id": "img-rgb-red-smask-hidden",
+   "description": "16x16 DeviceRGB image, all pixels 255/0/0, with an all-zero SMask (fully transparent).",
+   "expected": "color"
+  },
+  {
+   "page": 44,
+   "id": "img-stencil-red",
+   "description": "16x16 stencil mask (ImageMask, checkerboard) painted with DeviceRGB 1/0/0.",
+   "expected": "color"
+  },
+  {
+   "page": 45,
+   "id": "area-red-0.1mm",
+   "description": "Square 0.1 x 0.1 mm in DeviceRGB 1/0/0.",
+   "expected": "color"
+  },
+  {
+   "page": 46,
+   "id": "area-red-0.5mm",
+   "description": "Square 0.5 x 0.5 mm in DeviceRGB 1/0/0.",
+   "expected": "color"
+  },
+  {
+   "page": 47,
+   "id": "area-red-2mm",
+   "description": "Square 2 x 2 mm in DeviceRGB 1/0/0.",
+   "expected": "color"
+  },
+  {
+   "page": 48,
+   "id": "area-red-10mm",
+   "description": "Square 10 x 10 mm in DeviceRGB 1/0/0.",
+   "expected": "color"
+  },
+  {
+   "page": 49,
+   "id": "vis-bleed-only",
+   "description": "DeviceRGB 1/0/0 rectangle in the bleed, 0.5 mm right of the TrimBox, inside the MediaBox.",
+   "expected": "gray"
+  },
+  {
+   "page": 50,
+   "id": "vis-straddle-trim-0.1mm",
+   "description": "DeviceRGB 1/0/0 rectangle from 0.1 mm inside the right TrimBox edge to the MediaBox edge.",
+   "expected": "color"
+  },
+  {
+   "page": 51,
+   "id": "vis-clipped-away",
+   "description": "DeviceRGB 1/0/0 square drawn inside a clip rectangle that does not overlap it.",
+   "expected": "gray"
+  },
+  {
+   "page": 52,
+   "id": "vis-white-knockout",
+   "description": "DeviceRGB 1/0/0 square, then a larger DeviceGray white square painted over it.",
+   "expected": "color"
+  },
+  {
+   "page": 53,
+   "id": "vis-text-tr3",
+   "description": "DeviceRGB 1/0/0 text in render mode 3 (invisible).",
+   "expected": "gray"
+  },
+  {
+   "page": 54,
+   "id": "vis-text-whitespace",
+   "description": "DeviceRGB 1/0/0 text made of four spaces only.",
+   "expected": "gray"
+  },
+  {
+   "page": 55,
+   "id": "vis-rgb-white-fill",
+   "description": "40 mm square in DeviceRGB 1/1/1 (white).",
+   "expected": "gray"
+  },
+  {
+   "page": 56,
+   "id": "vis-alpha-0",
+   "description": "DeviceRGB 1/0/0 square with ExtGState ca=0 CA=0 (fully transparent).",
+   "expected": "color"
+  },
+  {
+   "page": 57,
+   "id": "vis-overprint",
+   "description": "DeviceCMYK 0/1/1/0 square with overprint on (ExtGState OP true, op true, OPM 1).",
+   "expected": "color"
+  },
+  {
+   "page": 58,
+   "id": "vis-softmask-hidden",
+   "description": "DeviceRGB 1/0/0 square under a luminosity soft mask whose group paints black (alpha 0 everywhere).",
+   "expected": "color"
+  },
+  {
+   "page": 59,
+   "id": "vis-ocg-off",
+   "description": "DeviceRGB 1/0/0 square in an optional content group that is OFF by default.",
+   "expected": "gray"
+  },
+  {
+   "page": 60,
+   "id": "annot-link-border",
+   "description": "DeviceGray text under a Link annotation with a blue border (/C [0 0 1], /Border [0 0 1]), no appearance.",
+   "expected": "gray"
+  },
+  {
+   "page": 61,
+   "id": "t3-d1-red-text-gray-proc",
+   "description": "Type 3 text, fill DeviceRGB 1/0/0. Glyph is d1 (uncoloured) and its procedure sets 0.5 g.",
+   "expected": "color"
+  },
+  {
+   "page": 62,
+   "id": "t3-d0-red-text-red-proc",
+   "description": "Type 3 text, fill DeviceRGB 1/0/0. Glyph is d0 (coloured) and its procedure paints 1 0 0 rg.",
+   "expected": "color"
+  },
+  {
+   "page": 63,
+   "id": "t3-d0-gray-text-red-proc",
+   "description": "Type 3 text, fill DeviceGray 0. Glyph is d0 (coloured) and its procedure paints 1 0 0 rg.",
+   "expected": "gray"
+  },
+  {
+   "page": 64,
+   "id": "t3-d0-red-text-gray-proc",
+   "description": "Type 3 text, fill DeviceRGB 1/0/0. Glyph is d0 (coloured) and its procedure paints 0.5 g.",
+   "expected": "color"
+  },
+  {
+   "page": 65,
+   "id": "stroke-hairline-0.1pt",
+   "description": "Horizontal 40 mm line stroked 0.1 pt wide in DeviceRGB 1/0/0.",
+   "expected": "color"
+  },
+  {
+   "page": 66,
+   "id": "text-tr1-red-stroke",
+   "description": "Text in render mode 1 (stroke only). Stroke DeviceRGB 1/0/0, fill DeviceGray 0.",
+   "expected": "color"
+  },
+  {
+   "page": 67,
+   "id": "text-tr0-unused-red-stroke",
+   "description": "Text in render mode 0 (fill only). Fill DeviceGray 0, stroke colour DeviceRGB 1/0/0 set but unused.",
+   "expected": "gray"
+  },
+  {
+   "page": 68,
+   "id": "sh-axial-rgb-gray",
+   "description": "Axial shading (sh operator) in DeviceRGB from 0.2/0.2/0.2 to 0.8/0.8/0.8, clipped to a 40 mm square.",
+   "expected": "color"
+  },
+  {
+   "page": 69,
+   "id": "sh-axial-rgb-red",
+   "description": "Axial shading (sh operator) in DeviceRGB from 1/0/0 to 0.5/0/0, clipped to a 40 mm square.",
+   "expected": "color"
+  }
+ ]
+}
