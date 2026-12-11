@@ -1,0 +1,12 @@
+tests/fixtures/edge.pdf: 8 colour pages of 12
+pages: 2-5, 8-11
+undetermined: 1
+  p2    text                 first: text DeviceRGB 1 0 0 ' '
+  p3    text                 first: text DeviceRGB 0 0 1 '  '
+  p4    text                 first: text DeviceRGB 0 0 1 'äö€ "q\\x'
+  p5    vector               first: vector DeviceRGB 1 0 0 'fill'
+  p8    vector               first: vector Separation(DeviceCMYK,Pantone 123) 0.5 'fill'
+  p9    vector               first: vector Indexed(1,DeviceRGB) 0.0039 'fill'
+  p10   vector               first: vector DeviceRGB 0.1235 0.3333 0.7 'fill'
+  p11   vector               first: vector DeviceRGB 0 1 0 'fill'
+  p1    undetermined: FzErrorGeneric: code=1: Director error: <class 'ZeroDivisionError'>: float division by zero

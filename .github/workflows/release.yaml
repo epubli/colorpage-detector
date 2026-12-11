@@ -1,0 +1,51 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: mupdf
+        run: |
+          echo "url=$(sed -n 's/^MUPDF_URL=//p' build.sh)" >>"$GITHUB_OUTPUT"
+          echo "sha256=$(sed -n 's/^MUPDF_SHA256=//p' build.sh)" >>"$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache
+          key: mupdf-${{ steps.mupdf.outputs.sha256 }}
+      - run: bash build.sh
+      - run: python3 -m unittest tests/test_detector.py -v
+      - name: Check that the tag names the binary's version
+        run: |
+          version=$(dist/colorpage-detector --identity | python3 -c 'import json, sys; print(json.load(sys.stdin)["version"])')
+          test "v$version" = "$GITHUB_REF_NAME"
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MUPDF_URL: ${{ steps.mupdf.outputs.url }}
+          MUPDF_SHA256: ${{ steps.mupdf.outputs.sha256 }}
+        run: |
+          asset=colorpage-detector-linux-x86_64
+          cp dist/colorpage-detector "$asset"
+          sha256sum "$asset" >"$asset.sha256"
+          cat >notes.md <<NOTES
+          Static Linux x86_64 binary, built by this workflow from commit $GITHUB_SHA.
+
+          | | |
+          |---|---|
+          | \`--identity\` | \`$(dist/colorpage-detector --identity)\` |
+          | sha256 of \`$asset\` | \`$(cut -d' ' -f1 "$asset.sha256")\` |
+          | MuPDF source | $MUPDF_URL |
+          | MuPDF sha256 | \`$MUPDF_SHA256\` |
+
+          The binary contains MuPDF 1.28.2 (Artifex Software, AGPL-3.0) and is licensed under AGPL-3.0, see LICENSE.
+          Its complete source is this tag plus the MuPDF tarball above; build.sh builds it.
+          NOTES
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file notes.md "$asset" "$asset.sha256"

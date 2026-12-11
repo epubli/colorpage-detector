@@ -1,0 +1,3 @@
+tests/fixtures/rot.pdf: 1 colour pages of 1
+pages: 1
+  p1    vector+text          first: vector DeviceRGB 1 0 0 'fill'
