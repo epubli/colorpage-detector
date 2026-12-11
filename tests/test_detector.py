@@ -10,13 +10,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "corpus"))
+from gate import PROFILES  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 BINARY = Path(os.environ.get("COLORPAGE_DETECTOR", ROOT / "dist" / "colorpage-detector"))
 FIXTURES = ROOT / "tests" / "fixtures"
 GOLDEN = ROOT / "tests" / "golden"
 PROBES_PDF = ROOT / "corpus" / "probes" / "probes.pdf"
 PROBES_MANIFEST = ROOT / "corpus" / "probes" / "manifest.json"
-PROFILES = ("cpi", "zeitfracht", "amazon-pod", "elanders")
 FINGERPRINT = re.compile(rb'"fingerprint":"[0-9a-f]{64}"')
 GOLDEN_PDFS = {"probes": PROBES_PDF, "edge": FIXTURES / "edge.pdf", "rot": FIXTURES / "rot.pdf"}
 

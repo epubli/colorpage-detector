@@ -1,11 +1,11 @@
-"""corpus-gate (docs/specs/colour-pages.md, "Ship a detector version").
+"""corpus-gate: usage: gate.py <binary> <corpus dir> [--write] [--jobs N]
 
-Runs the detector CLI on every ground-truth book of every registered profile and on probes/probes.pdf, compares the
-verdicts with the ground truth and with corpus/<profile>/baseline.json, and with --write rewrites the baselines. An
-alias runs under its own name and is scored against the ground truth of the profile it names.
+Runs the detector binary on every ground-truth book of every registered profile and on probes/probes.pdf, compares the
+verdicts with the ground truth and with <corpus dir>/<profile>/baseline.json, and with --write rewrites the baselines
+there. An alias runs under its own name and is scored against the ground truth of the profile it names.
 
-The books are customer PDFs. They live in the gitignored store corpus/pdf/, which is indexed by sha256, so any layout
-works. They never enter git or CI.
+The corpus directory is private: groundtruth.json, the baselines, and the store pdf/ of customer PDFs, which is
+indexed by sha256, so any layout works. None of it enters this repository or CI.
 
 Exit 0: the gate passed. Exit 1: a book failed, a page regressed, or a probe mismatched; nothing was written.
 Exit 2: the inputs are incomplete or invalid."""
@@ -23,17 +23,37 @@ from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-from colorpage_detector.fingerprint import Identity, identity
-from colorpage_detector.profiles import PROFILES, Profile
-
-CORPUS = Path(__file__).resolve().parent
-PACKAGE = CORPUS.parent
-GROUNDTRUTH = CORPUS / "groundtruth.json"
-PROBES_PDF = CORPUS / "probes" / "probes.pdf"
-PROBES_MANIFEST = CORPUS / "probes" / "manifest.json"
-STORE = CORPUS / "pdf"
-CLI = Path(sys.executable).parent / "colorpage-detector"
+REPOSITORY = Path(__file__).resolve().parent.parent
+PROBES = REPOSITORY / "corpus" / "probes"
+PROBES_PDF = PROBES / "probes.pdf"
+PROBES_MANIFEST = PROBES / "manifest.json"
 TIMEOUT_SECONDS = 120  # the document service's per-call timeout
+
+
+@dataclass(frozen=True, slots=True)
+class Profile:
+    name: str
+    alias_of: str | None = None
+
+    @property
+    def truth(self) -> str:
+        """The profile whose ground truth gates this one."""
+        return self.alias_of or self.name
+
+
+# The registry of src/detect.c; tests/test_gate.py checks that both agree.
+PROFILES: dict[str, Profile] = {p.name: p for p in (
+    Profile("cpi"),
+    Profile("zeitfracht"),
+    Profile("amazon-pod", alias_of="cpi"),
+    Profile("elanders", alias_of="cpi"),
+)}
+
+
+@dataclass(frozen=True, slots=True)
+class Identity:
+    version: str
+    fingerprint: str
 
 
 class InvalidInput(Exception):
@@ -87,10 +107,17 @@ def sha256_file(path: Path) -> str:
         return hashlib.file_digest(file, "sha256").hexdigest()
 
 
-def input_hashes() -> dict[str, str]:
-    """The calibration inputs a baseline was measured against, keyed by their path under corpus/."""
-    return {path.relative_to(CORPUS).as_posix(): sha256_file(path)
-            for path in (GROUNDTRUTH, PROBES_MANIFEST, PROBES_PDF)}
+def identity(binary: Path) -> Identity:
+    proc = subprocess.run([binary, "--identity"], capture_output=True, text=True, timeout=TIMEOUT_SECONDS)
+    require(proc.returncode == 0, f"{binary} --identity: exit {proc.returncode}: {proc.stderr.strip()[-300:]}")
+    release = json.loads(proc.stdout)
+    return Identity(release["version"], release["fingerprint"])
+
+
+def input_hashes(corpus: Path) -> dict[str, str]:
+    """The calibration inputs a baseline was measured against."""
+    return {"groundtruth.json": sha256_file(corpus / "groundtruth.json"),
+            "probes/manifest.json": sha256_file(PROBES_MANIFEST), "probes/probes.pdf": sha256_file(PROBES_PDF)}
 
 
 def load_groundtruth(raw: dict) -> dict[str, Book]:
@@ -237,7 +264,7 @@ def probe_mismatches(manifest: dict, probes: Verdict) -> list[str]:
 def build_baseline(profile: Profile, release: Identity, inputs: dict[str, str], books: dict[str, Book],
                    verdicts: dict[str, Verdict], probes: Verdict, blind: dict) -> dict:
     return {"profile": profile.name, "truth_profile": profile.truth, "fingerprint": release.fingerprint,
-            "mupdf": release.mupdf, "inputs": inputs, "score": scores(profile.truth, books, verdicts), "blind": blind,
+            "inputs": inputs, "score": scores(profile.truth, books, verdicts), "blind": blind,
             "books": {sha: {"isbn": books[sha].isbn, **pages_json(v)} for sha, v in verdicts.items()},
             "probes": pages_json(probes)}
 
@@ -246,8 +273,8 @@ def render(baseline: dict) -> str:
     return json.dumps(baseline, indent=1, sort_keys=True) + "\n"
 
 
-def baseline_path(profile: Profile) -> Path:
-    return CORPUS / profile.name / "baseline.json"
+def baseline_path(corpus: Path, profile: Profile) -> Path:
+    return corpus / profile.name / "baseline.json"
 
 
 def write_atomically(path: Path, text: str) -> None:
@@ -263,10 +290,10 @@ def summary_line(label: str, s: dict) -> str:
             f"(FP {s['fp']}, FN {s['fn']}, failed-book pages {s['failed_pages']})")
 
 
-def gate_profile(profile: Profile, books: dict[str, Book], runs: dict[str, Future], probe_run: Future,
+def gate_profile(corpus: Path, profile: Profile, books: dict[str, Book], runs: dict[str, Future], probe_run: Future,
                  manifest: dict, release: Identity, inputs: dict[str, str]) -> tuple[list[str], list[str], dict | None]:
     """Problems that fail the gate, report lines, and the new baseline when every file was analysed."""
-    path = baseline_path(profile)
+    path = baseline_path(corpus, profile)
     previous = json.loads(path.read_text()) if path.exists() else None
     before = {} if previous is None else baseline_verdicts(previous)
     problems, wrong = [], []
@@ -316,31 +343,34 @@ def gate_profile(profile: Profile, books: dict[str, Book], runs: dict[str, Futur
     return problems, lines, build_baseline(profile, release, inputs, books, outcomes, probes, blind)
 
 
-def gate(write: bool, jobs: int) -> int:
-    release = identity()
-    books = load_groundtruth(json.loads(GROUNDTRUTH.read_text()))
+def gate(binary: Path, corpus: Path, write: bool, jobs: int) -> int:
+    require(not corpus.is_relative_to(REPOSITORY), f"{corpus} is inside the repository; customer data stays outside it")
+    release = identity(binary)
+    books = load_groundtruth(json.loads((corpus / "groundtruth.json").read_text()))
     manifest = json.loads(PROBES_MANIFEST.read_text())
-    inputs = input_hashes()
+    inputs = input_hashes(corpus)
     require(inputs["probes/probes.pdf"] == manifest["sha256"], "probes/probes.pdf is not the PDF its manifest describes")
-    print(f"colorpage-detector {release.version}  fingerprint {release.fingerprint}  mupdf {release.mupdf}")
+    print(f"{binary}: colorpage-detector {release.version}  fingerprint {release.fingerprint}  "
+          f"sha256 {sha256_file(binary)}")
 
-    index = index_store(STORE, jobs)
+    store = corpus / "pdf"
+    index = index_store(store, jobs)
     missing = sorted(book.isbn for book in books.values() if book.sha256 not in index)
-    print(f"corpus store {STORE.relative_to(PACKAGE)}: {len(books) - len(missing)} of {len(books)} books found "
+    print(f"corpus store {store}: {len(books) - len(missing)} of {len(books)} books found "
           f"({len(index)} PDFs indexed)")
-    require(not missing, f"books missing from the store, seed it as CLAUDE.md describes: {', '.join(missing)}")
+    require(not missing, f"books missing from the store, seed it as README.md describes: {', '.join(missing)}")
 
     problems, lines, baselines = [], [], {}
     with ThreadPoolExecutor(jobs) as pool:
         def run(pdf: Path, profile: Profile, sha256: str, page_count: int) -> Future:
-            return pool.submit(run_cli, CLI, pdf, profile.name, sha256, page_count, release.fingerprint)
+            return pool.submit(run_cli, binary, pdf, profile.name, sha256, page_count, release.fingerprint)
 
         submitted = {profile: ({book.sha256: run(index[book.sha256], profile, book.sha256, book.page_count)
                                 for book in books.values() if profile.truth in book.truths},
                                run(PROBES_PDF, profile, manifest["sha256"], len(manifest["pages"])))
                      for profile in PROFILES.values()}
         for profile, (runs, probe_run) in submitted.items():
-            found, said, baseline = gate_profile(profile, books, runs, probe_run, manifest, release, inputs)
+            found, said, baseline = gate_profile(corpus, profile, books, runs, probe_run, manifest, release, inputs)
             problems += found
             lines += said
             if baseline is not None:
@@ -355,18 +385,20 @@ def gate(write: bool, jobs: int) -> int:
         print("PASS  baselines unchanged; --write rewrites them")
         return 0
     for profile, baseline in baselines.items():
-        write_atomically(baseline_path(profile), render(baseline))
-    print("PASS  wrote " + ", ".join(str(baseline_path(p).relative_to(PACKAGE)) for p in baselines))
+        write_atomically(baseline_path(corpus, profile), render(baseline))
+    print("PASS  wrote " + ", ".join(str(baseline_path(corpus, p)) for p in baselines))
     return 0
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="corpus-gate", description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(prog="corpus-gate", description="Gates a detector binary on a private corpus.")
+    parser.add_argument("binary", type=Path, help="the detector binary, e.g. dist/colorpage-detector")
+    parser.add_argument("corpus", type=Path, help="the private corpus directory")
     parser.add_argument("--write", action="store_true", help="rewrite every baseline when the gate passes")
     parser.add_argument("--jobs", type=int, default=os.cpu_count(), help="parallel CLI processes")
     args = parser.parse_args(argv)
     try:
-        return gate(args.write, args.jobs)
+        return gate(args.binary.resolve(), args.corpus.resolve(), args.write, args.jobs)
     except InvalidInput as exc:
         print(f"INVALID  {exc}", file=sys.stderr)
         return 2

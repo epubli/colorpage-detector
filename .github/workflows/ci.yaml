@@ -17,4 +17,4 @@ jobs:
           path: .cache
           key: mupdf-${{ steps.mupdf.outputs.sha256 }}
       - run: bash build.sh
-      - run: python3 -m unittest tests/test_detector.py -v
+      - run: python3 -m unittest discover -s tests -v

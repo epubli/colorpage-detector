@@ -21,7 +21,7 @@ jobs:
           path: .cache
           key: mupdf-${{ steps.mupdf.outputs.sha256 }}
       - run: bash build.sh
-      - run: python3 -m unittest tests/test_detector.py -v
+      - run: python3 -m unittest discover -s tests -v
       - name: Check that the tag names the binary's version
         run: |
           version=$(dist/colorpage-detector --identity | python3 -c 'import json, sys; print(json.load(sys.stdin)["version"])')

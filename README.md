@@ -8,8 +8,9 @@ and MuPDF 1.28.2.
 colorpage-detector book.pdf --profile cpi --json
 ```
 
-`src/detect.c` is a port of the Python reference detector in `src/colorpage_detector/` (AD-5985). The reference stays
-in this repository as the oracle until the port has passed the corpus gate on its own.
+`src/detect.c` is a C port of the Python reference detector of AD-5985. The reference is in the first commit of this
+repository. The port gave the reference's output on every file of the corpus gate and on the golden files below, and
+since then the rules change only in `src/detect.c`.
 
 ## Command line
 
@@ -85,7 +86,7 @@ dependencies. MuPDF is built with the make flags PyMuPDF 1.28.2 uses, so the bin
 ## Tests
 
 ```sh
-python3 -m unittest tests/test_detector.py -v
+python3 -m unittest discover -s tests -v
 ```
 
 The tests need only python3 and the built binary; `COLORPAGE_DETECTOR=<path>` tests another binary. They check:
@@ -95,9 +96,53 @@ The tests need only python3 and the built binary; `COLORPAGE_DETECTOR=<path>` te
   the fingerprint blanked. The binary's output must equal them byte for byte.
 - every page of `probes.pdf` against its expected verdict in `corpus/probes/manifest.json`, for every profile.
 - the command-line contract above: exit codes, empty stdout on errors, the identity line and its fingerprint.
+- that the corpus gate and the binary know the same profiles, and the gate's rules on a synthetic corpus.
 
 GitHub Actions builds the binary and runs the tests on every push (`.github/workflows/ci.yaml`). A tag `vX.Y.Z`
 releases the binary (`.github/workflows/release.yaml`) as `colorpage-detector-linux-x86_64` with its sha256 file.
+
+## Corpus gate
+
+The gate runs a binary on every ground-truth book of every profile and on `probes.pdf`:
+
+```sh
+python3 corpus/gate.py dist/colorpage-detector <corpus dir>           # writes nothing
+python3 corpus/gate.py dist/colorpage-detector <corpus dir> --write   # the same, then rewrites the baselines
+```
+
+The corpus directory is private and lies outside this repository. The books are customer PDFs, and the ground truth
+and the baselines name them, so none of it enters git or CI. The directory holds:
+
+| Path | Content |
+|---|---|
+| `groundtruth.json` | the recipients' verdicts, keyed by the sha256 of the content PDF |
+| `<profile>/baseline.json` | one per profile, aliases included; written only by `--write` |
+| `pdf/` | the customer PDFs, indexed by sha256, so any layout works; seed it with hard links (`cp -al`) |
+
+Scoring follows CPI: only pages 1 to `innerwork_pages` count, and an undetermined page counts as colour. Every fourth
+ISBN of each batch of a profile, in sorted order, is holdout. `color_fixups` (CPI's "Farbe geändert" items) are
+evidence and never scored. An alias (`amazon-pod`, `elanders`) runs under its own name and is scored against the
+ground truth of `cpi`.
+
+The gate exits 1 without writing on any page the baseline judged right and the binary judges wrong, on any book the
+binary cannot analyse, and on any probe page whose verdict is not exactly the manifest's. Known page errors that stay
+wrong do not fail it; read them from the `WRONG` lines and the summary. It exits 2 when a ground-truth book is missing
+from the store or the inputs are invalid. A batch of new ground truth that no baseline has measured is recorded once
+under `blind`, and only by an unchanged binary.
+
+## Shipping a version
+
+1. Change `src/detect.c`, run `bash build.sh` and the tests.
+2. Run the gate with `--write` on the private corpus and commit the baselines in the corpus directory.
+3. Bump `VERSION` in `src/detect.c`, rebuild, run the tests, and commit.
+4. Tag the commit `vX.Y.Z` and push the tag. The release workflow builds, tests, checks that the tag names the
+   binary's version, and attaches `colorpage-detector-linux-x86_64` and its `.sha256` file to the GitHub release.
+5. Download the release artifact and check its sha256 against the release notes:
+   `sha256sum -c colorpage-detector-linux-x86_64.sha256`, then `chmod +x colorpage-detector-linux-x86_64`.
+6. Run the gate on exactly that file: `python3 corpus/gate.py ./colorpage-detector-linux-x86_64 <corpus dir>`. It must
+   pass, and `python3 -m unittest discover -s tests` with `COLORPAGE_DETECTOR=./colorpage-detector-linux-x86_64`
+   too.
+7. Only then pin the release URL and the sha256 in the Dockerfile of epubli 3.5 (`ADD --checksum=sha256:…`).
 
 ## License
 
