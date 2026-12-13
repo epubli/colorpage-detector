@@ -110,14 +110,15 @@ python3 corpus/gate.py dist/colorpage-detector <corpus dir>           # writes n
 python3 corpus/gate.py dist/colorpage-detector <corpus dir> --write   # the same, then rewrites the baselines
 ```
 
-The corpus directory is private and lies outside this repository. The books are customer PDFs, and the ground truth
-and the baselines name them, so none of it enters git or CI. The directory holds:
+The corpus is the private repository `epubli/colorpage-detector-corpus`; clone it with Git LFS installed. The books
+are customer PDFs, and the ground truth and the baselines name them, so none of it enters this repository or its CI.
+The corpus holds:
 
 | Path | Content |
 |---|---|
 | `groundtruth.json` | the recipients' verdicts, keyed by the sha256 of the content PDF |
 | `<profile>/baseline.json` | one per profile, aliases included; written only by `--write` |
-| `pdf/` | the customer PDFs, indexed by sha256, so any layout works; seed it with hard links (`cp -al`) |
+| `pdf/` | the customer PDFs in Git LFS, indexed by sha256, so any layout works |
 
 Scoring follows CPI: only pages 1 to `innerwork_pages` count, and an undetermined page counts as colour. Every fourth
 ISBN of each batch of a profile, in sorted order, is holdout. `color_fixups` (CPI's "Farbe geändert" items) are
@@ -133,7 +134,7 @@ under `blind`, and only by an unchanged binary.
 ## Shipping a version
 
 1. Change `src/detect.c`, run `bash build.sh` and the tests.
-2. Run the gate with `--write` on the private corpus and commit the baselines in the corpus directory.
+2. Run the gate with `--write` on the private corpus, then commit and push the baselines in the corpus repository.
 3. Bump `VERSION` in `src/detect.c`, rebuild, run the tests, and commit.
 4. Tag the commit `vX.Y.Z` and push the tag. The release workflow builds, tests, checks that the tag names the
    binary's version, and attaches `colorpage-detector-linux-x86_64` and its `.sha256` file to the GitHub release.
